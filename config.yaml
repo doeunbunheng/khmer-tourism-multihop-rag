@@ -1,0 +1,124 @@
+project:
+  name: khmer-tourism-multihop-rag
+  course: AMSI51IRW
+  track: B
+  language: km
+
+paths:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  evaluation_dir: data/evaluation
+  index_dir: data/indices
+  reports_dir: reports
+
+crawl:
+  user_agent: "AMSI51IRW-ResearchBot/0.1 (course project; contact: TEAM_CONTACT)"
+  respect_robots_txt: true
+  delay_seconds: 2.0
+  timeout_seconds: 20
+  max_retries: 3
+  max_pages_per_site: 500
+  sources:
+    kampucheathmey:
+      base_url: "https://www.kampucheathmey.com/"
+      enabled: false
+      verified: false
+    kohsantepheap:
+      base_url: "https://kohsantepheapdaily.com.kh/"
+      enabled: false
+      verified: false
+    freshnews:
+      base_url: "https://freshnews.com.kh/"
+      enabled: false
+      verified: false
+    camboja:
+      base_url: "https://khmer.cambojanews.com/"
+      enabled: false
+      verified: false
+
+preprocessing:
+  unicode_form: NFC
+  zwsp_policy: preserve
+  html_removal: trafilatura
+  segmentation:
+    primary: pykhmernlp
+    compare_with:
+      - khmer-nlp
+  case_folding: false
+  stemming: none
+  stopwords:
+    remove: false
+    list_path: null
+
+deduplication:
+  method: minhash
+  similarity_threshold: 0.9
+
+chunking:
+  tokenizer: embedding
+  min_chunk_chars: 80
+  configurations:
+    A:
+      size_tokens: 200
+      overlap_tokens: 30
+    B:
+      size_tokens: 350
+      overlap_tokens: 50
+
+retrieval:
+  bm25:
+    k1_grid: [1.2, 1.5, 1.8, 2.0]
+    b_grid: [0.5, 0.75, 1.0]
+  dense:
+    model: "aisingapore/SEA-LION-E5-Embedding-600M"
+    query_prefix: "query: "
+    passage_prefix: "passage: "
+    batch_size: 32
+    fallback_models:
+      - "intfloat/multilingual-e5-large"
+      - "BAAI/bge-m3"
+  faiss:
+    exact_baseline: true
+    approximate: HNSW
+    hnsw_m: 32
+    hnsw_ef_construction: 200
+    hnsw_ef_search: 64
+    ivf_nlist: 100
+    ivf_nprobe: 10
+  hybrid:
+    fusion: rrf
+    rrf_k: 60
+    top_k: 100
+  rerank:
+    model: "BAAI/bge-reranker-v2-m3"
+    candidates: 50
+    top_k: 10
+
+rag:
+  top_k: 5
+  chunk_config: A
+  llm:
+    candidates:
+      - "Qwen/Qwen2.5-7B-Instruct"
+      - "google/gemma-2-9b-it"
+      - "meta-llama/Llama-3.1-8B-Instruct"
+    max_new_tokens: 512
+    temperature: 0.2
+    load_in_4bit: true
+  cite_sources: true
+
+evaluation:
+  retrieval:
+    num_queries: 30
+    metrics: [P@10, MAP, nDCG@10, MRR, latency_ms]
+    pool_depth: 10
+    min_systems: 3
+    relevance_grades: [0, 1, 2]
+  rag:
+    num_questions: 30
+    context_metrics: [context_recall_at_k, context_precision_at_k]
+    generation_metrics: [faithfulness, correctness]
+    llm_judge: true
+    judge_validation_questions: 10
+  error_analysis:
+    num_failures: 20
