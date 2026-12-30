@@ -4,7 +4,16 @@ Course project for **Web Information Retrieval and Analytics (AMSI51IRW)**.
 
 Track B: a crawled Khmer-language tourism news collection, classical and neural retrieval, hybrid search with re-ranking, and retrieval-augmented generation.
 
-> Status: repository scaffold only. Data collection and experiments have not been run yet.
+> Status: planning documents created (Gate 00.1 draft). Data collection and experiments have not been run yet.
+
+## Project plan and tracking
+
+- `docs/PROJECT_PLAN.md` — scope, research questions, 35-gate plan, 4-week schedule, roles, risks
+- `docs/REQUIREMENTS.md` — requirement checklist mapped to verification gates
+- `docs/PROGRESS.md` — gate tracker and milestones
+- `docs/DECISION_REGISTER.md` — decided, proposed, and open decisions
+- `docs/SOURCE_PERMISSIONS.md` — source clearance register (all pending)
+- `docs/TEAM_ASSIGNMENTS.md` — per-member tasks, gate owners, annotation splits, and backups
 
 ## Research objective
 
@@ -41,6 +50,13 @@ khmer-tourism-multihop-rag/
 │   ├── preprocessing/
 │   ├── retrieval/
 │   └── evaluation/
+├── docs/
+│   ├── PROJECT_PLAN.md
+│   ├── REQUIREMENTS.md
+│   ├── PROGRESS.md
+│   ├── DECISION_REGISTER.md
+│   ├── SOURCE_PERMISSIONS.md
+│   └── TEAM_ASSIGNMENTS.md
 ├── reports/
 └── README.md
 ```
